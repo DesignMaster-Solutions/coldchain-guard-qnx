@@ -31,6 +31,7 @@ grep -q "coldchain: m4 rc=0" "$LOG"
 grep -q "coldchain: forecast rc=0" "$LOG"
 grep -q "coldchain: m5 serial rc=0" "$LOG"
 grep -q "coldchain: ack rc=0" "$LOG"
+grep -q "coldchain: secpol rc=0" "$LOG"
 rc=0
 # A valid chain cannot reveal lost trailing records: the host replay of the same CSV must give the same bytes.
 rm -f output/m5-reference.bin

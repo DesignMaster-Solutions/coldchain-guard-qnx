@@ -1,0 +1,67 @@
+
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+System behaves poorly without PCID support.
+overriding mask for controller 2, vector_base 0
+---> Starting slogger2
+---> Starting PCI Services
+---> Starting fsevmgr
+# ---> Starting devb
+---> Mounting file systems
+Path=0 - Intel 82371SB
+ target=0 lun=0     Direct-Access(0) -          QEMU HARDDISK    Rev: 2.5+
+Path=1 - Intel 82371SB
+ target=0 lun=0            CD-ROM(5) - QEMU     QEMU DVD-ROM     Rev: 2.5+
+---> Mounting file systems
+---> Starting Networking
+if_up: tries exhausted
+ifconfig: interface vtnet0 does not exist
+no valid interfaces found
+---> Starting sshd
+/usr/libexec/sshd-auth does not exist or is not executable
+---> Starting misc
+coldchain: M0 on QNX coldchain 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+PASS SHA-256: four FIPS vectors and streaming boundaries
+PASS door: 3-minute grace, reset, 40-minute excursion and exact ladder deadlines
+PASS ack: stops escalation, preserves fault, re-arms after 60 minutes
+PASS power loss: slow rise, recovery duration/extrema and cumulative duration
+PASS hysteresis: upper/lower oscillation and inclusive recovery boundaries
+PASS limits: a reading at 2 C or 8 C is in range, one millidegree beyond is an excursion
+PASS sensor: startup timeout, last-valid deadline, overlapping faults and invalid samples
+PASS edges: invalid inputs unchanged, late ladder catch-up, custom config and uint64 clock
+PASS audit: canonical records, recovery data, resume/gap, every-byte tamper, deletion and file verification
+All core tests passed.
+coldchain: core tests rc=0
+temp_mc=9000 valid=1 alarm=0 level=0 ack=0 low=2000 high=8000 hyst=300 sample_ms=0 last_valid_ms=0 trend=unknown slope_mc_per_min=0 eta_s=-1
+coldchain: initial device read verified
+temp_mc=5000 valid=1 alarm=0 level=0 ack=0 low=2500 high=7500 hyst=500 sample_ms=2007 last_valid_ms=2007 trend=unknown slope_mc_per_min=0 eta_s=-1
+coldchain: write and EINVAL atomicity verified
+coldchain: audit chain verified; excursion/recovery present; tamper rejected
+temp_mc=5000 valid=1 alarm=0 level=0 ack=0 low=2500 high=7500 hyst=500 sample_ms=2007 last_valid_ms=2007 trend=unknown slope_mc_per_min=0 eta_s=-1
+coldchain: m2 rc=0
+coldchain: local alarm deadline PASS
+coldchain: escalation deadline PASS
+coldchain: deadline checks PASS
+coldchain: m3 rc=0
+slm: Component 'coldchain-fridged' (pid 393235) terminated by uncaught signal 9
+coldchain: new serving process and restart acceptance PASS
+coldchain: complete chain, preserved prefix, one unknown gap and new samples PASS
+coldchain: m4 rc=0
+coldchain: device advice precedes alarm, chain, transition-only hints, limit/sensor resets and current limits PASS
+coldchain: forecast rc=0
+coldchain: local ack, frozen ladder, duplicate/invalid rejection, forecast preserved PASS
+M7-AUDIT-BEGIN v1
+M7-AUDIT-END bytes=10584 sha256=f3e53b8b6c81c35b405714d394ed5dfed8ba554cbac69a849b4d7da3b4601d19
+coldchain: ack rc=0
+temp_mc=9000 valid=1 alarm=0 level=0 ack=0 low=2000 high=8000 hyst=300 sample_ms=0 last_valid_ms=0 trend=unknown slope_mc_per_min=0 eta_s=-1
+fridged: serving as uid 1000 gid 1000, abilities locked
+coldchain: secpol rc=0
+FGCTL-AUDIT-BEGIN v1
+FGCTL-AUDIT-END bytes=4536 sha256=568c4bb8b7ba86b06a7367ec1a09f581f9057841589ed5a6d9f3fab07f6e98c1
+coldchain: m5 serial rc=0
+
+To exit QEMU, type <ctrl>a x
+
+[?7hProcess count:21
+Startup complete
+QNX coldchain 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64

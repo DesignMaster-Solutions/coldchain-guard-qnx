@@ -14,6 +14,7 @@ struct fridge_ocb;
 #include <time.h>
 #include <pthread.h>
 #include <sched.h>
+#include <sys/procmgr.h>
 #include "portable.h"
 #include "audit.h"
 #include "storage.h"
@@ -132,9 +133,17 @@ int main(int argc, char **argv)
     const char *scenario = NULL, *log_path = NULL; unsigned period = 1000, priority = FRIDGE_PRIORITY_DEFAULT;
     unsigned spacing_ms = FRIDGE_FORECAST_SPACING_DEFAULT;
     alarm_config config = alarm_defaults();
+    unsigned run_uid = 0, run_gid = 0; bool drop = false;
     int opt;
-    while ((opt = getopt(argc,argv,"s:p:l:P:g:e:w:H:")) != -1) {
+    while ((opt = getopt(argc,argv,"s:p:l:P:g:e:w:H:u:")) != -1) {
         if (opt == 's') scenario = optarg;
+        else if (opt == 'u') {
+            char *colon = strchr(optarg,':');
+            if (!colon) return EXIT_FAILURE;
+            *colon = '\0';
+            if (!fridge_uint(optarg,1,65535,&run_uid) || !fridge_uint(colon + 1,1,65535,&run_gid)) return EXIT_FAILURE;
+            drop = true;
+        }
         else if (opt == 'l') log_path = optarg;
         else if (opt == 'p') {
             if (!fridge_uint(optarg,1,3600000,&period)) return EXIT_FAILURE;
@@ -152,7 +161,7 @@ int main(int argc, char **argv)
         } else return EXIT_FAILURE;
     }
     if (!scenario || !log_path || optind != argc) {
-        fprintf(stderr,"usage: fridged -s scenario.csv -p period_ms -l audit.bin [-P priority] [-g grace_s] [-e escalation_s] [-w forecast_spacing_ms] [-H forecast_horizon_s]\n"); return EXIT_FAILURE;
+        fprintf(stderr,"usage: fridged -s scenario.csv -p period_ms -l audit.bin [-P priority] [-g grace_s] [-e escalation_s] [-w forecast_spacing_ms] [-H forecast_horizon_s] [-u uid:gid]\n"); return EXIT_FAILURE;
     }
     struct sched_param scheduling = { .sched_priority = (int)priority };
     int error = pthread_setschedparam(pthread_self(),SCHED_FIFO,&scheduling);
@@ -189,6 +198,14 @@ int main(int argc, char **argv)
     struct itimerspec interval = { .it_value = {period / 1000,(period % 1000) * 1000000} };
     interval.it_interval = interval.it_value;
     if (timer_settime(timer,0,&interval,NULL)) fatal("timer_settime");
+    if (drop) {
+        // Root is only needed to attach /dev/fridge0 and take SCHED_FIFO; serve the device without it.
+        if (setgid((gid_t)run_gid) || setuid((uid_t)run_uid)) fatal("drop to uid:gid");
+        if (procmgr_ability(0,PROCMGR_ADN_NONROOT | PROCMGR_AOP_DENY | PROCMGR_AOP_LOCK | PROCMGR_AID_EOL) != EOK)
+            fatal("procmgr_ability lock");
+        if (getuid() != (uid_t)run_uid || geteuid() != (uid_t)run_uid || setuid(0) == 0) fatal("privilege drop check");
+        fprintf(stderr,"fridged: serving as uid %u gid %u, abilities locked\n",run_uid,run_gid);
+    }
     dispatch_context_t *ctp = dispatch_context_alloc(dpp); if (!ctp) fatal("dispatch_context_alloc");
     for (;;) {
         ctp = dispatch_block(ctp);

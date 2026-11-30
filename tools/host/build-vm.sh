@@ -112,7 +112,23 @@ if [ "$ack_rc" = 0 ]; then
 else
     echo "coldchain: ack FAILED"
 fi
+# Least privilege: the same daemon without -u keeps root (control), with -u it serves reads as uid 1000.
+secpol_rc=1
+/system/bin/fridged -s /system/etc/m2-scenario.csv -p 100 -l /tmp/secpol-root.bin 2>/tmp/secpol-root.err &
+sp_pid=$!
+if waitfor /dev/fridge0 20 && cat /dev/fridge0 >/dev/null && ! grep -q "abilities locked" /tmp/secpol-root.err; then secpol_rc=0; fi
+kill "$sp_pid"; wait "$sp_pid" 2>/dev/null
+/system/bin/fridged -s /system/etc/m2-scenario.csv -p 100 -l /tmp/secpol-user.bin -u 1000:1000 2>/tmp/secpol-user.err &
+sp_pid=$!
+if ! waitfor /dev/fridge0 20 || ! cat /dev/fridge0 || ! grep "serving as uid 1000 gid 1000, abilities locked" /tmp/secpol-user.err; then secpol_rc=1; fi
+kill "$sp_pid"; wait "$sp_pid" 2>/dev/null
+if [ "$secpol_rc" = 0 ]; then
+    echo "coldchain: secpol rc=0"
+else
+    echo "coldchain: secpol FAILED"; cat /tmp/secpol-root.err /tmp/secpol-user.err
+fi
 if /system/bin/coldchain_replay /system/etc/replay.csv /tmp/m5-audit.bin; then
+
     echo "coldchain: m5 serial rc=0"
 else
     echo "coldchain: m5 serial FAILED"
