@@ -28,6 +28,16 @@ When a small clinic's vaccine fridge drifts out of 2–8 °C after closing time,
 
 A clinic that keeps vaccines in a fridge has to answer specific questions when the temperature leaves its range. [CDC guidance](https://www.cdc.gov/vaccines/hcp/storage-handling/temp-monitoring.html) says an excursion requires immediate action and asks staff to document when it happened, the minimum and maximum temperatures, how long the vaccine may have been affected and who reported it. A door left ajar at closing time still needs those answers the next morning, and [vaccine appearance is not a reliable indicator](https://www.cdc.gov/vaccines/hcp/storage-handling/cold-chain.html) of exposure.
 
+What clinics use today often cannot raise that alarm in time. A 30-day temperature recorder (30DTR), the WHO-recommended device at facility level, registers a heat alarm only when the fridge stays above 8 °C for more than 8 hours ([Anderson et al., GHTC 2014](https://homes.cs.washington.edu/~anderson/papers/2014/GHTC_anderson.pdf)). We ran the three scenario files in this repo through that rule (`python3 tools/host/compare-30dtr.py scenarios/*.csv`) and through the guard (`replay_target` + `fgctl report`):
+
+| Scenario | Time above 8 °C, peak | 30DTR heat alarm | Cold-Chain Guard |
+|---|---|---|---|
+| Door ajar | 35 min, 11 °C | none | alarm at 0:30, escalation 2 at 0:40, excursion 0:10–0:45 in the report |
+| Power loss | 2 h (95 min unbroken around a sensor gap), 19 °C | none | alarm at 1:00, escalation 3 at 2:00, excursion 0:30–2:30 |
+| Compressor failure | 3 h 30 min until the file ends, 22 °C | none yet (needs 8 h) | alarm at 1:00, escalation 3 at 2:00 |
+
+The scenarios are our own simulations, not field logs, and a 30DTR still keeps the temperature history for staff to read; the difference measured here is whether anyone is told while the vaccine can still be moved.
+
 Why QNX, as demonstrated on the target here: fixed priorities keep the sampler and alarm checks passing under lower-priority CPU load; a crashed daemon is one restartable process under SLM, not a reboot; and a resource manager lets any POSIX client read the fridge without a custom protocol.
 
 ## What it does

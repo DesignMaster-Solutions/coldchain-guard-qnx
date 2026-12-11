@@ -13,6 +13,7 @@ test: build/test_core build/test_fridge build/test_storage build/test_forecast b
 	./build/test_forecast
 	./build/test_fgctl
 	python3 tests/test_serial.py
+	python3 tools/host/compare-30dtr.py scenarios/*.csv
 
 build/test_core: tests/test_core.c $(CORE) $(HEADERS) Makefile
 	mkdir -p build
