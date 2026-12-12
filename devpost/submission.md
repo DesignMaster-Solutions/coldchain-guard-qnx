@@ -64,7 +64,7 @@ We can follow one reproducible path from a CSV scenario to a QNX target replay a
 
 Our demo is the real QNX console: the boot reports successful core, device, application-deadline, restart, forecast and serial-export gates, then a live session reads the device, changes its limits and kills the daemon under SLM. The audit exported by that same boot is then verified on the host against a fresh replay. Separate deliberate mutations are rejected, as recorded in `docs/build-plan.md`. Host checks do not substitute for QNX execution.
 
-We also published a companion codelab that takes a Mac developer from headless SDP setup to a resource manager built and booted on QNX in QEMU.
+We also published a companion codelab, [Your first QNX 8.0 resource manager, built and booted from a Mac](https://github.com/DesignMaster-Solutions/qnx8-resmgr-codelab) (first commit 2 November 2026). It takes a Mac developer from headless SDP 8.0 setup, through qcc and a /dev/hello resource manager, to a QNX 8.0 boot in QEMU.
 
 ## What we learned
 
