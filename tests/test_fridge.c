@@ -48,6 +48,11 @@ int main(void)
     const char *good = "high=8000 low=2000 hyst=500\n";
     assert(fridge_command(good, strlen(good), &c));
     assert(c.hysteresis_mc == 500 && c.grace_s == 900);
+    /* Freeze limit of a vaccine fridge (30DTR: -0.5 C) and a freezer range must be accepted. */
+    alarm_config neg = alarm_defaults();
+    assert(fridge_command("low=-500 high=8000 hyst=500", 27, &neg) && neg.low_mc == -500);
+    assert(fridge_command("low=-25000 high=-15000 hyst=1000", 32, &neg) &&
+           neg.low_mc == -25000 && neg.high_mc == -15000);
     const char *bad[] = {"", "low=2 high=8", "low=2000 high=8000", "low=8 high=2 hyst=0", "low=2 high=8 hyst=4",
         "low=2 high=8 hyst=-1", "low=2 high=8 hyst=1 x=1", "low=2 high=8 hyst=1 low=3",
         "low=2147483648 high=8 hyst=1", "low=-2147483649 high=8 hyst=1", "low=2high=8 hyst=1",
@@ -69,6 +74,15 @@ int main(void)
         "0,2147483648\n", "0,2,3\n", "0, 2\n", "-1,2\n", "0,1\n18446744073709551616,2\n", "0,1\n\n"};
     for (size_t i = 0; i < sizeof(invalid)/sizeof(*invalid); ++i) assert(!load(invalid[i], rows, 8, &n));
     assert(!load("0,1\n1,2\n",rows,1,&n));
+    {   /* The error names the failing line, and a later good load clears it. */
+        scenario_error err = {0, NULL};
+        FILE *f = tmpfile(); assert(f && fputs("0,1\n2,2\n1,3\n", f) >= 0); rewind(f);
+        assert(!scenario_load_ex(f, rows, 8, &n, &err)); fclose(f);
+        assert(err.line == 3 && err.reason && strstr(err.reason, "increase"));
+        f = tmpfile(); assert(f && fputs("0,1\n", f) >= 0); rewind(f);
+        assert(scenario_load_ex(f, rows, 8, &n, &err) && n == 1); fclose(f);
+        assert(err.line == 0 && err.reason == NULL);
+    }
     for (size_t i = 0; i < 3; ++i) {
         const char *paths[] = {"scenarios/door-ajar.csv", "scenarios/power-loss.csv", "scenarios/compressor-failure.csv"};
         FILE *f = fopen(paths[i], "r"); assert(f);
